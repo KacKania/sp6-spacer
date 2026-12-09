@@ -1,0 +1,124 @@
+const DIPLOMA_COLORS = {
+    bg: '#f8fafc',
+    cardBadge: '#e8f2fa',
+    primary: '#0b5a93',
+    secondary: '#eab308',
+    accentText: '#a16207',
+    textMain: '#0f172a',
+    textMuted: '#475569',
+    textFooter: '#64748b',
+    line: '#cbd5e1',
+  };
+  
+  function roundRectPath(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+  
+  function loadImageSafe(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+  
+  export async function downloadExplorerDiploma({ childName, school, foundCount, totalCount }) {
+    const width = 1200;
+    const height = 800;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+  
+    ctx.fillStyle = DIPLOMA_COLORS.bg;
+    ctx.fillRect(0, 0, width, height);
+  
+    ctx.strokeStyle = DIPLOMA_COLORS.primary;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(32, 32, width - 64, height - 64);
+  
+    ctx.strokeStyle = DIPLOMA_COLORS.secondary;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(52, 52, width - 104, height - 104);
+  
+    const logoImg = await loadImageSafe(school.logo);
+    if (logoImg) {
+      ctx.drawImage(logoImg, 90, 85, 110, 110);
+    } else {
+      ctx.fillStyle = DIPLOMA_COLORS.cardBadge;
+      roundRectPath(ctx, 90, 85, 110, 110, 20);
+      ctx.fill();
+      ctx.fillStyle = DIPLOMA_COLORS.primary;
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SP 6', 145, 152);
+    }
+  
+    ctx.fillStyle = DIPLOMA_COLORS.accentText;
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${school.city.toUpperCase()} • ${school.slogan.toUpperCase()}`, width / 2, 118);
+  
+    ctx.fillStyle = DIPLOMA_COLORS.textMain;
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(school.name, width / 2, 165);
+  
+    ctx.fillStyle = DIPLOMA_COLORS.primary;
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillText('DYPLOM ODKRYWCY', width / 2, 275);
+  
+    ctx.fillStyle = DIPLOMA_COLORS.textMuted;
+    ctx.font = '24px sans-serif';
+    ctx.fillText('przyznany dla:', width / 2, 340);
+  
+    const cleanName = (childName || '').trim() || 'Młody Odkrywca';
+    ctx.fillStyle = DIPLOMA_COLORS.textMain;
+    ctx.font = 'bold 58px sans-serif';
+    ctx.fillText(cleanName, width / 2, 420);
+  
+    ctx.strokeStyle = DIPLOMA_COLORS.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(280, 448);
+    ctx.lineTo(width - 280, 448);
+    ctx.stroke();
+  
+    ctx.fillStyle = DIPLOMA_COLORS.accentText;
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('Odznaka: Honorowy Odkrywca SP6 w Zawierciu', width / 2, 520);
+  
+    ctx.fillStyle = DIPLOMA_COLORS.textMuted;
+    ctx.font = '22px sans-serif';
+    ctx.fillText(
+      `Odkryte punkty w wirtualnym spacerze: ${foundCount} z ${totalCount}`,
+      width / 2,
+      565
+    );
+  
+    ctx.fillStyle = DIPLOMA_COLORS.textFooter;
+    ctx.font = '18px sans-serif';
+    ctx.fillText(`${school.address} • tel. ${school.phone}`, width / 2, 710);
+  
+    const dataUrl = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    const slug = cleanName
+      .toLowerCase()
+      .replace(/[^a-z0-9ąćęłńóśźż]+/gi, '-')
+      .replace(/^-|-$/g, '');
+    link.download = `dyplom-sp6-${slug || 'odkrywca'}.png`;
+    link.href = dataUrl;
+    link.click();
+  }
