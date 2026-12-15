@@ -12,6 +12,7 @@ export default function TourScreen({
 }) {
   const room = rooms[currentRoomIndex];
   const allFound = foundIds.length >= totalHotspots;
+  const isLastRoom = currentRoomIndex === rooms.length - 1;
 
   return (
     <div className="min-h-screen flex flex-col max-w-md mx-auto p-4 gap-4">
@@ -56,68 +57,71 @@ export default function TourScreen({
         ))}
       </div>
 
-      <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border-2 border-dashed border-slate-400 bg-slate-200 flex items-center justify-center">
-        {room.image ? (
-          <img
-            src={room.image}
-            alt={room.title}
-            className="w-full h-full object-cover select-none"
-          />
-        ) : (
-          <div className="p-6 text-center text-sm font-semibold text-slate-600">
-            {room.imagePlaceholder}
-          </div>
-        )}
-
-        {room.hotspots.map((spot) => {
-          const isFound = foundIds.includes(spot.id);
-          return (
-            <button
-              key={spot.id}
-              onClick={() => onOpenHotspot(spot)}
-              style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-              aria-label={spot.title}
-              className={`-translate-x-1/2 -translate-y-1/2 absolute w-9 h-9 rounded-full font-bold text-sm shadow-md border-2 border-white flex items-center justify-center cursor-pointer transition-transform active:scale-90 ${
-                isFound
-                  ? 'bg-[var(--sp6-secondary)] text-[var(--sp6-secondary-ink)]'
-                  : 'bg-[var(--sp6-primary)] text-white animate-pulse'
-              }`}
-            >
-              {isFound ? '✓' : '?'}
-            </button>
-          );
-        })}
-      </div>
-
-      <p className="text-xs text-slate-500 text-center">
-        Kliknij pulsujące punkty na zdjęciu, aby poznać ciekawostkę o: <strong>{room.title}</strong>.
-      </p>
-
-      <div className="mt-auto flex gap-2 pt-2">
+      <div className="flex items-center gap-2">
         <button
+          type="button"
           disabled={currentRoomIndex === 0}
           onClick={() => onSelectRoom(currentRoomIndex - 1)}
-          className="flex-1 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold disabled:opacity-40 cursor-pointer"
+          aria-label="Poprzednia sala"
+          title="Poprzednia sala"
+          className="shrink-0 w-10 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 shadow-sm flex items-center justify-center text-lg font-bold disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition active:scale-95"
         >
-          Poprzednia sala
+          ‹
         </button>
 
-        {currentRoomIndex < rooms.length - 1 ? (
-          <button
-            onClick={() => onSelectRoom(currentRoomIndex + 1)}
-            className="flex-1 py-2.5 rounded-xl bg-[var(--sp6-primary)] text-white text-sm font-semibold cursor-pointer"
-          >
-            Następna sala
-          </button>
-        ) : (
-          <button
-            onClick={onFinish}
-            className="flex-1 py-2.5 rounded-xl bg-[var(--sp6-secondary)] text-[var(--sp6-secondary-ink)] text-sm font-semibold cursor-pointer"
-          >
-            {allFound ? 'Zobacz podsumowanie' : 'Zakończ spacer'}
-          </button>
-        )}
+        <div className="relative flex-1 aspect-full rounded-2xl overflow-hidden border-2 border-dashed border-slate-400 bg-slate-200 flex items-center justify-center">
+          {room.image ? (
+            <img
+              src={room.image}
+              alt={room.title}
+              className="w-full h-full object-cover select-none"
+            />
+          ) : (
+            <div className="p-6 text-center text-sm font-semibold text-slate-600">
+              {room.imagePlaceholder}
+            </div>
+          )}
+
+          {room.hotspots.map((spot) => {
+            const isFound = foundIds.includes(spot.id);
+            return (
+              <button
+                key={spot.id}
+                onClick={() => onOpenHotspot(spot)}
+                style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                aria-label={spot.title}
+                className={`-translate-x-1/2 -translate-y-1/2 absolute w-9 h-9 rounded-full font-bold text-sm shadow-md border-2 border-white flex items-center justify-center cursor-pointer transition-transform active:scale-90 ${
+                  isFound
+                    ? 'bg-[var(--sp6-secondary)] text-[var(--sp6-secondary-ink)]'
+                    : 'bg-[var(--sp6-primary)] text-white animate-pulse'
+                }`}
+              >
+                {isFound ? '✓' : '?'}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => (isLastRoom ? onFinish() : onSelectRoom(currentRoomIndex + 1))}
+          aria-label={
+            isLastRoom ? (allFound ? 'Zobacz podsumowanie' : 'Zakończ spacer') : 'Następna sala'
+          }
+          title={
+            isLastRoom ? (allFound ? 'Zobacz podsumowanie' : 'Zakończ spacer') : 'Następna sala'
+          }
+          className={`shrink-0 h-10 rounded-full shadow-sm flex items-center justify-center font-bold cursor-pointer transition active:scale-95 ${
+            isLastRoom
+              ? 'px-3 text-xs bg-[var(--sp6-secondary)] text-[var(--sp6-secondary-ink)] border border-amber-500/40'
+              : 'w-10 text-lg bg-[var(--sp6-primary)] text-white border border-[var(--sp6-primary)]'
+          }`}
+        >
+          {isLastRoom ? (allFound ? 'Podsumowanie ›' : 'Koniec ›') : '›'}
+        </button>
       </div>
+
+     
     </div>
   );
 }

@@ -12,14 +12,15 @@ export default function WelcomeScreen({ school, onStart, onOpenParentZone }) {
           )}
         </div>
         <p className="text-xs uppercase tracking-wider font-semibold text-[var(--sp6-primary)]">
-          {school.city} •{' '}
           <span className="bg-[var(--sp6-secondary)] text-[var(--sp6-secondary-ink)] px-2 py-0.5 rounded">
             {school.slogan}
           </span>
         </p>
-        <h1 className="text-2xl font-bold mt-2 leading-tight">
-          {school.name}
-        </h1>
+       <div className="flex justify-center">
+  <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 whitespace-nowrap text-center">
+    {school.name}
+  </h1>
+</div>
       </header>
 
       <main className="my-8 bg-[var(--sp6-card)] rounded-2xl p-6 shadow-sm border border-slate-200 text-center">
@@ -27,7 +28,7 @@ export default function WelcomeScreen({ school, onStart, onOpenParentZone }) {
           Interaktywny spacer po szkole
         </h2>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Klikaj oznaczone punkty w kolejnych salach, odkrywaj ciekawostki o szkole i zbierz komplet odznak. Działa od razu w telefonie.
+          Klikaj oznaczone punkty w kolejnych salach, odkrywaj ciekawostki o szkole i zbierz komplet odznak.
         </p>
         <button
           onClick={onStart}

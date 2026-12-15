@@ -19,6 +19,11 @@ export default function App() {
     setFoundIds((prev) => (prev.includes(hotspotId) ? prev : [...prev, hotspotId]));
   };
 
+  const handleOpenParentZone = () => {
+    setActiveHotspot(null);
+    setIsParentOpen(true);
+  };
+
   const handleRestart = () => {
     setFoundIds([]);
     setCurrentRoomIndex(0);
@@ -32,7 +37,7 @@ export default function App() {
         <WelcomeScreen
           school={schoolInfo}
           onStart={() => setScreen('tour')}
-          onOpenParentZone={() => setIsParentOpen(true)}
+          onOpenParentZone={handleOpenParentZone}
         />
       )}
 
@@ -44,7 +49,7 @@ export default function App() {
           foundIds={foundIds}
           totalHotspots={totalHotspots}
           onOpenHotspot={setActiveHotspot}
-          onOpenParentZone={() => setIsParentOpen(true)}
+          onOpenParentZone={handleOpenParentZone}
           onFinish={() => setScreen('finish')}
         />
       )}

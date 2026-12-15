@@ -1,12 +1,11 @@
 export const schoolInfo = {
     name: 'Szkoła Podstawowa nr 6 im. Janusza Korczaka',
-    city: 'Zawiercie',
     slogan: 'Szóstka zawsze na szóstkę',
     address: 'ul. Wierzbowa 4, 42-400 Zawiercie',
     phone: '+48 32 67 213 72',
     email: 'sp6zawiercie@zawiercie.eu',
     website: 'http://sp6zawiercie.pl/',
-    logo: null,
+    logo: '/images/logo-sp6.png',
     logoPlaceholder: 'MIEJSCE NA LOGO SZKOŁY',
   };
   
@@ -24,10 +23,10 @@ export const schoolInfo = {
   
   export const roomsData = [
     {
-      id: 'sala-gimnastyczna',
-      title: 'Sala gimnastyczna i sport',
-      image: null,
-      imagePlaceholder: 'MIEJSCE NA ZDJĘCIE SALI GIMNASTYCZNEJ',
+      id: 'hala-sportowa',
+      title: 'Hala sportowa i sport',
+      image: '/images/hala.jpg',  
+      imagePlaceholder: 'MIEJSCE NA ZDJĘCIE HALI SPORTOWEJ',
       hotspots: [
         {
           id: 'sport-druzyny',

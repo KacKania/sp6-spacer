@@ -16,11 +16,12 @@ export default function ParentZoneDrawer({ isOpen, onClose, school, parentInfo }
   )}`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-end justify-center">
-      <div className="w-full max-w-md bg-[var(--sp6-card)] rounded-t-3xl p-5 shadow-xl max-h-[85vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-[var(--sp6-card)] rounded-3xl p-5 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-bold">Strefa Rodzica</h2>
           <button
+            type="button"
             onClick={onClose}
             className="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
           >
@@ -32,6 +33,7 @@ export default function ParentZoneDrawer({ isOpen, onClose, school, parentInfo }
           {TABS.map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${
                 activeTab === tab.id
