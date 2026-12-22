@@ -15,5 +15,14 @@ export const schoolSettings = defineType({
     defineField({ name: 'logo', title: 'Logo szkoły', type: 'image' }),
     defineField({ name: 'welcomeBg', title: 'Zdjęcie w tle ekranu startowego', type: 'image' }),
     defineField({ name: 'parentDescription', title: 'Opis w Strefie Rodzica', type: 'text' }),
+    defineField({ name: 'daycareHours', title: 'Godziny pracy świetlicy', type: 'text' }),
+defineField({ name: 'canteenInfo', title: 'Obiady / stołówka', type: 'text' }),
+defineField({
+  name: 'clubs',
+  title: 'Koła i zajęcia',
+  type: 'array',
+  of: [{ type: 'string' }],
+}),
+defineField({ name: 'recruitmentInfo', title: 'Rekrutacja / Dni Otwarte', type: 'text' }),
   ],
 });
