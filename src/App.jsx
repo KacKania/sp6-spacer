@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { schoolInfo, parentInfo, roomsData } from './data/schoolData';
+import { fetchTourContent } from './services/tourService';
 import WelcomeScreen from './components/WelcomeScreen';
 import TourScreen from './components/TourScreen';
 import DiscoverySheet from './components/DiscoverySheet';
@@ -13,7 +14,30 @@ export default function App() {
   const [foundIds, setFoundIds] = useState([]);
   const [isParentOpen, setIsParentOpen] = useState(false);
 
-  const totalHotspots = roomsData.reduce((acc, room) => acc + room.hotspots.length, 0);
+  const [tourData, setTourData] = useState({
+    school: schoolInfo,
+    parent: parentInfo,
+    rooms: roomsData,
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetchTourContent().then((nextData) => {
+      if (!active) return;
+      setTourData(nextData);
+      setCurrentRoomIndex((prev) =>
+        nextData.rooms.length > 0 ? Math.min(prev, nextData.rooms.length - 1) : 0
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const totalHotspots = useMemo(
+    () => tourData.rooms.reduce((acc, room) => acc + (room.hotspots?.length || 0), 0),
+    [tourData.rooms]
+  );
 
   const handleCompleteHotspot = (hotspotId) => {
     setFoundIds((prev) => (prev.includes(hotspotId) ? prev : [...prev, hotspotId]));
@@ -35,7 +59,7 @@ export default function App() {
     <>
       {screen === 'welcome' && (
         <WelcomeScreen
-          school={schoolInfo}
+          school={tourData.school}
           onStart={() => setScreen('tour')}
           onOpenParentZone={handleOpenParentZone}
         />
@@ -43,7 +67,7 @@ export default function App() {
 
       {screen === 'tour' && (
         <TourScreen
-          rooms={roomsData}
+          rooms={tourData.rooms}
           currentRoomIndex={currentRoomIndex}
           onSelectRoom={setCurrentRoomIndex}
           foundIds={foundIds}
@@ -56,7 +80,7 @@ export default function App() {
 
       {screen === 'finish' && (
         <FinishScreen
-          school={schoolInfo}
+          school={tourData.school}
           foundCount={foundIds.length}
           totalCount={totalHotspots}
           onRestart={handleRestart}
@@ -73,8 +97,8 @@ export default function App() {
       <ParentZoneDrawer
         isOpen={isParentOpen}
         onClose={() => setIsParentOpen(false)}
-        school={schoolInfo}
-        parentInfo={parentInfo}
+        school={tourData.school}
+        parentInfo={tourData.parent}
       />
     </>
   );
